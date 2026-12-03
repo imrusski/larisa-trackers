@@ -382,12 +382,12 @@ function ensureNov2026Savings(st) {
   const setup = st.setup;
   setup.goals = setup.goals || [];
   if (!setup.goals.find(g => g.id === 'mom')) {
-    setup.goals.push({ id: 'mom', name: 'Mom – support fund', monthly: 183, from: '2026-11', note: 'Set-aside for flights and gifts. November 2026 transfer used the earlier $183 planned amount (the Fixed bill is still budgeted at $200/mo).', status: 'active' });
+    setup.goals.push({ id: 'mom', name: 'Mom – support fund', monthly: 200, from: '2026-11', note: 'Set-aside for flights and gifts. November 2026: $200 moved to Amex HYSA.', status: 'active' });
   }
   setup.goalContrib = setup.goalContrib || [];
   const have = id => setup.goalContrib.some(c => c.ym === '2026-11' && c.goalId === id);
-  if (!have('mom')) setup.goalContrib.push({ ym: '2026-11', goalId: 'mom', amount: 183, account: 'hysa', note: 'November savings moved to Amex HYSA' });
-  if (!have('trip')) setup.goalContrib.push({ ym: '2026-11', goalId: 'trip', amount: 387, account: 'hysa', note: 'Planned $370 plus $17 rounded up' });
+  if (!have('mom')) setup.goalContrib.push({ ym: '2026-11', goalId: 'mom', amount: 200, account: 'hysa', note: 'November savings moved to Amex HYSA' });
+  if (!have('trip')) setup.goalContrib.push({ ym: '2026-11', goalId: 'trip', amount: 370, account: 'hysa', note: 'November savings moved to Amex HYSA' });
   if (!st.migrations.nov2026Hysa570) {
     const hysa = (setup.savings || []).find(s => s.id === 'hysa');
     const cur = (st.savings.hysa != null) ? r2(st.savings.hysa) : (hysa ? r2(hysa.balance) : 0);
@@ -395,11 +395,44 @@ function ensureNov2026Savings(st) {
     if (hysa && Math.abs(r2(hysa.balance) - 2000) < 0.004) {
       hysa.balance = 2570;
       hysa.approx = true;
-      hysa.note = 'About $2,570 as of Dec 3, 2026: ~$2,000 after the $1,000 October Amex cover (as of Nov 28), plus $570 November savings transferred in ($183 mom support fund + $387 Japan/Korea trip).';
+      hysa.note = 'About $2,570 as of Dec 3, 2026: ~$2,000 after the $1,000 October Amex cover (as of Nov 28), plus $570 November savings transferred in ($200 mom support fund + $370 Japan/Korea trip).';
     }
     st.migrations.nov2026Hysa570 = true;
   }
   applyGoalContrib(st);
+  return st;
+}
+function nearlyAmt(a, b) { return Math.abs(r2(a) - r2(b)) < 0.004; }
+function correctNov2026Split(st) {
+  if (!st || !st.setup) return st;
+  st.migrations = st.migrations || {};
+  if (st.migrations.nov2026Split200_370) return st;
+  st.goalAmt = st.goalAmt || {};
+  const setup = st.setup;
+  (setup.goalContrib || []).forEach(c => {
+    if (c.ym !== '2026-11') return;
+    if (c.goalId === 'mom' && nearlyAmt(c.amount, 183)) {
+      c.amount = 200;
+      if (c.note && /183/.test(c.note)) c.note = 'November savings moved to Amex HYSA';
+    }
+    if (c.goalId === 'trip' && nearlyAmt(c.amount, 387)) {
+      c.amount = 370;
+      if (c.note && (/387/.test(c.note) || /rounded up/i.test(c.note))) c.note = 'November savings moved to Amex HYSA';
+    }
+  });
+  const momK = '2026-11|mom', tripK = '2026-11|trip';
+  if (st.goalAmt[momK] != null && nearlyAmt(st.goalAmt[momK], 183)) st.goalAmt[momK] = 200;
+  if (st.goalAmt[tripK] != null && nearlyAmt(st.goalAmt[tripK], 387)) st.goalAmt[tripK] = 370;
+  const mom = (setup.goals || []).find(g => g.id === 'mom');
+  if (mom && mom.monthly != null && nearlyAmt(mom.monthly, 183)) {
+    mom.monthly = 200;
+    if (mom.note && /183/.test(mom.note)) mom.note = 'Set-aside for flights and gifts. November 2026: $200 moved to Amex HYSA.';
+  }
+  const hysa = (setup.savings || []).find(s => s.id === 'hysa');
+  if (hysa && hysa.note && /\$183 mom/.test(hysa.note) && /\$387/.test(hysa.note)) {
+    hysa.note = hysa.note.replace('$183 mom support fund + $387 Japan/Korea trip', '$200 mom support fund + $370 Japan/Korea trip');
+  }
+  st.migrations.nov2026Split200_370 = true;
   return st;
 }
 function fixedSpend(ym) {
@@ -628,6 +661,7 @@ function migrateState(st) {
   st.migrations = st.migrations || {};
   (st.tx || []).forEach(t => { if (t.kind === 'work' && !isWorkCat(t.cat)) t.cat = guessWorkCat(t.merchant, st); });
   ensureNov2026Savings(st);
+  correctNov2026Split(st);
   return st;
 }
 function workCard(ym, from) {
