@@ -205,7 +205,7 @@ function toast(msg, ms) { const t = $('#toast'); t.innerHTML = msg; t.style.disp
 
 // ---------------- setup / state ----------------
 function newState(setup) {
-  const st = { setup: setup, tx: [], payments: [], billActual: {}, billOverride: {}, billMeta: {}, billAdded: [], debtBase: {}, goalPaid: {}, savings: {}, notes: {}, focusDone: [], trips: [], coverOver: {}, created: isoDate(now()) };
+  const st = { setup: setup, tx: [], payments: [], billActual: {}, billOverride: {}, billMeta: {}, billAdded: [], debtBase: {}, goalPaid: {}, goalAmt: {}, savings: {}, notes: {}, focusDone: [], trips: [], coverOver: {}, migrations: {}, created: isoDate(now()) };
   (setup.bills || []).forEach(b => { if (b.actual) Object.keys(b.actual).forEach(ym => st.billActual[ym + '|' + b.id] = b.actual[ym]); });
   (setup.savings || []).forEach(s => st.savings[s.id] = s.balance);
   return st;
@@ -216,7 +216,7 @@ function acceptJSON(txt) {
   else if (j && j.type === 'budget-setup' && Array.isArray(j.bills) && Array.isArray(j.debts) && j.personal) {
     if (S && S.setup && !confirm('Replace the current setup? Logged spending is kept.')) return;
     const old = S; S = newState(j);
-    if (old) { S.tx = old.tx || []; S.payments = old.payments || []; S.billOverride = old.billOverride || {}; S.billMeta = old.billMeta || {}; S.billAdded = old.billAdded || []; S.goalPaid = old.goalPaid || {}; S.trips = old.trips || []; S.coverOver = old.coverOver || {}; Object.assign(S.billActual, old.billActual || {}); }
+    if (old) { S.tx = old.tx || []; S.payments = old.payments || []; S.billOverride = old.billOverride || {}; S.billMeta = old.billMeta || {}; S.billAdded = old.billAdded || []; S.goalPaid = old.goalPaid || {}; S.goalAmt = old.goalAmt || {}; S.trips = old.trips || []; S.coverOver = old.coverOver || {}; S.migrations = old.migrations || {}; Object.assign(S.billActual, old.billActual || {}); }
   } else return err('This file is not a budget setup or backup file.');
   if (S) migrateState(S);
   save(); ui.month = null; start(); toast('Setup loaded ✓');
@@ -336,6 +336,71 @@ function savingsBase(id) {
 }
 function savingsDisplay(id) {
   return r2(savingsBase(id) - coversOn(id));
+}
+function goalKey(ym, id) { return ym + '|' + id; }
+function setupContrib(ym, id, st) {
+  const setup = (st && st.setup) || (typeof S !== 'undefined' && S && S.setup) || {};
+  return ((setup.goalContrib) || []).find(c => c.ym === ym && c.goalId === id) || null;
+}
+function goalAmtFor(g, ym, st) {
+  if (!g) return 0;
+  st = st || S;
+  const k = goalKey(ym, g.id);
+  if (st.goalAmt && st.goalAmt[k] != null) return r2(st.goalAmt[k]);
+  const c = setupContrib(ym, g.id, st);
+  if (c) return r2(c.amount);
+  return r2(g.monthly || 0);
+}
+function goalSaved(g, st) {
+  st = st || S;
+  let n = 0;
+  Object.keys(st.goalPaid || {}).forEach(k => {
+    if (k.endsWith('|' + g.id) && st.goalPaid[k]) {
+      const ym = k.slice(0, k.length - g.id.length - 1);
+      n += goalAmtFor(g, ym, st);
+    }
+  });
+  return r2(n);
+}
+function applyGoalContrib(st) {
+  if (!st || !st.setup) return;
+  st.goalPaid = st.goalPaid || {};
+  st.goalAmt = st.goalAmt || {};
+  ((st.setup.goalContrib) || []).forEach(c => {
+    const k = goalKey(c.ym, c.goalId);
+    if (st.goalPaid[k] === false) return;
+    if (st.goalAmt[k] == null) {
+      st.goalPaid[k] = true;
+      st.goalAmt[k] = r2(c.amount);
+    }
+  });
+}
+function ensureNov2026Savings(st) {
+  if (!st || !st.setup) return st;
+  st.migrations = st.migrations || {};
+  st.savings = st.savings || {};
+  const setup = st.setup;
+  setup.goals = setup.goals || [];
+  if (!setup.goals.find(g => g.id === 'mom')) {
+    setup.goals.push({ id: 'mom', name: 'Mom – support fund', monthly: 183, from: '2026-11', note: 'Set-aside for flights and gifts. November 2026 transfer used the earlier $183 planned amount (the Fixed bill is still budgeted at $200/mo).', status: 'active' });
+  }
+  setup.goalContrib = setup.goalContrib || [];
+  const have = id => setup.goalContrib.some(c => c.ym === '2026-11' && c.goalId === id);
+  if (!have('mom')) setup.goalContrib.push({ ym: '2026-11', goalId: 'mom', amount: 183, account: 'hysa', note: 'November savings moved to Amex HYSA' });
+  if (!have('trip')) setup.goalContrib.push({ ym: '2026-11', goalId: 'trip', amount: 387, account: 'hysa', note: 'Planned $370 plus $17 rounded up' });
+  if (!st.migrations.nov2026Hysa570) {
+    const hysa = (setup.savings || []).find(s => s.id === 'hysa');
+    const cur = (st.savings.hysa != null) ? r2(st.savings.hysa) : (hysa ? r2(hysa.balance) : 0);
+    if (Math.abs(cur - 2000) < 0.004) st.savings.hysa = 2570;
+    if (hysa && Math.abs(r2(hysa.balance) - 2000) < 0.004) {
+      hysa.balance = 2570;
+      hysa.approx = true;
+      hysa.note = 'About $2,570 as of Dec 3, 2026: ~$2,000 after the $1,000 October Amex cover (as of Nov 28), plus $570 November savings transferred in ($183 mom support fund + $387 Japan/Korea trip).';
+    }
+    st.migrations.nov2026Hysa570 = true;
+  }
+  applyGoalContrib(st);
+  return st;
 }
 function fixedSpend(ym) {
   const bills = billsFor(ym).filter(b => !b.debtId);
@@ -558,7 +623,11 @@ function migrateState(st) {
   if (!st) return st;
   st.trips = st.trips || [];
   st.coverOver = st.coverOver || {};
+  st.goalPaid = st.goalPaid || {};
+  st.goalAmt = st.goalAmt || {};
+  st.migrations = st.migrations || {};
   (st.tx || []).forEach(t => { if (t.kind === 'work' && !isWorkCat(t.cat)) t.cat = guessWorkCat(t.merchant, st); });
+  ensureNov2026Savings(st);
   return st;
 }
 function workCard(ym, from) {
@@ -828,9 +897,29 @@ function vHome(ym) {
     <div class="small teal" style="margin-top:2px">Payoff ${payoffLabel(fd.id)}</div></div></button>`;
   } else focusHtml = `<div class="card"><div class="pt">Focus debt</div><div class="mid mint">All debts paid 🎉</div></div>`;
   const sav = (setup().savings || []).map(s => `<div style="text-align:right"><div class="pt">${esc(s.name.replace('High Yield Savings', 'HYSA'))}</div><div class="mid mint" style="margin-top:2px">${s.approx ? '~' : ''}${money(savingsDisplay(s.id), 0)}</div></div>`).join('');
-  const goalHtml = (setup().goals || []).filter(g => g.status !== 'done').map(g => { const saved = goalSaved(g); return `<div class="card"><div class="row"><span class="pt">${esc(g.name)}</span>${g.status === 'pending' ? '<span class="pill teal">PLAN PENDING</span>' : saved >= g.target ? '<span class="pill teal">FUNDED</span>' : ''}</div>
-    <div><b style="font-size:20px">${money(saved, 0)}</b> <span class="muted">of ${money(g.target, 0)}</span></div><div class="muted small" style="margin-top:-6px">${money(g.monthly, 0)}/mo${g.from ? ' ' + esc(mLabel(g.from, true)) + (g.to && g.to !== g.from ? '–' + esc(mLabel(g.to, true)) : '') : ''} · trip ${esc(g.when || '')}</div>${bar(saved, g.target, 8)}
-    ${ym >= g.from && ym <= g.to ? `<button class="btn sec" style="min-height:44px;padding:11px" data-act="goal" data-id="${g.id}" data-ym="${ym}">${S.goalPaid[ym + '|' + g.id] ? '✓ ' + money(g.monthly, 0) + ' saved for ' + mLabel(ym, true).split(' ')[0] : '+ Mark ' + money(g.monthly, 0) + ' saved this month'}</button>` : ''}</div>`; }).join('');
+  const monthSaved = (setup().goals || []).filter(g => g.status !== 'done' && S.goalPaid[ym + '|' + g.id]).map(g => ({ g, amt: goalAmtFor(g, ym) }));
+  const monthTotal = r2(monthSaved.reduce((a, x) => a + x.amt, 0));
+  const contribCard = monthTotal > 0.004 ? `<div class="card" data-savsum="1"><div class="pt">Saved this month</div>
+    <div><b style="font-size:20px">${money(monthTotal, 0)}</b> <span class="muted">moved to Amex HYSA</span></div>
+    ${monthSaved.map(x => `<div class="row small" style="margin-top:2px"><span class="muted">${esc(x.g.name)}</span><b>${money(x.amt, 0)}</b></div>`).join('')}
+    <div class="muted tiny" style="margin-top:6px">A transfer to savings, not spending. Personal, Fixed, and Debt tubes are unchanged.</div></div>` : '';
+  const goalHtml = (setup().goals || []).filter(g => g.status !== 'done').map(g => {
+    const saved = goalSaved(g);
+    const thisAmt = goalAmtFor(g, ym);
+    const marked = !!S.goalPaid[ym + '|' + g.id];
+    const hasTarget = +g.target > 0;
+    const inWindow = (!g.from || ym >= g.from) && (!g.to || ym <= g.to);
+    const subBits = [];
+    if (g.monthly) subBits.push(money(g.monthly, 0) + '/mo');
+    if (g.from && g.to && g.to !== g.from) subBits.push(esc(mLabel(g.from, true)) + '–' + esc(mLabel(g.to, true)));
+    else if (g.from) subBits.push('from ' + esc(mLabel(g.from, true)));
+    if (g.when) subBits.push((g.id === 'trip' ? 'trip ' : '') + esc(g.when));
+    return `<div class="card" data-goal="${g.id}"><div class="row"><span class="pt">${esc(g.name)}</span>${g.status === 'pending' ? '<span class="pill teal">PLAN PENDING</span>' : (hasTarget && saved >= g.target ? '<span class="pill teal">FUNDED</span>' : '')}</div>
+    <div><b style="font-size:20px">${money(saved, 0)}</b>${hasTarget ? ` <span class="muted">of ${money(g.target, 0)}</span>` : ' <span class="muted">saved</span>'}</div>
+    ${subBits.length ? `<div class="muted small" style="margin-top:-6px">${subBits.join(' · ')}</div>` : ''}
+    ${hasTarget ? bar(saved, g.target, 8) : ''}
+    ${inWindow ? `<button class="btn sec" style="min-height:44px;padding:11px" data-act="goal" data-id="${g.id}" data-ym="${ym}">${marked ? '✓ ' + money(thisAmt || g.monthly, 0) + ' saved for ' + mLabel(ym, true).split(' ')[0] : '+ Mark ' + money(g.monthly, 0) + ' saved this month'}</button>` : ''}</div>`;
+  }).join('');
   return hdr(mLabel(ym).split(' ')[0], 'Hi ' + esc(setup().owner || '') + ' · ' + (ym === curYM() ? now().toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) : mLabel(ym, true)), '<button class="icb" data-act="export" aria-label="Export month">⤓</button>', true) +
   `${homeTubes(ym)}
   ${overspendHomeLine(ym)}
@@ -838,11 +927,11 @@ function vHome(ym) {
   ${focusHtml}
   <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between">
    <div><div class="pt">Debt-free</div><div class="mid" style="margin-top:2px">${sc ? mLabel(sc.debtFree, true) : '—'} <span class="small teal">est.</span></div>${sc && sc.pending ? '<div class="tiny muted">plan pending your OK</div>' : ''}</div>${sav}</div>
+  ${contribCard}
   ${goalHtml}
   <button class="btn ghost" data-act="export">⤓ Export ${mLabel(ym).split(' ')[0]}</button>
   <div class="muted small" style="text-align:center">Send to Carlson for a reality check</div>`;
 }
-function goalSaved(g) { return Object.keys(S.goalPaid).filter(k => k.endsWith('|' + g.id) && S.goalPaid[k]).length * g.monthly; }
 function vSpending(ym) {
   const P = personal(ym), di = dayInfo(ym);
   const dated = txFor(ym);
@@ -1154,11 +1243,30 @@ function sheetMenu() {
 }
 function planInfo() { const p = setup().plan; if (!p) return ''; return `<div class="info"><b class="teal">Payoff plan${p.chosen === 'pending' ? ' · pending' : ''}</b><br>${Object.entries(p.scenarios).map(([k, s]) => `${k.toUpperCase()}: ${esc(s.label)}, debt-free ${mLabel(s.debtFree, true)} est.`).join('<br>')}<br><span class="muted">${p.chosen === 'pending' ? 'Showing ' + ((scenario() || {}).key || '').toUpperCase() + ' until you choose.' : 'Plan ' + p.chosen.toUpperCase() + ' chosen.'}</span></div>`; }
 function sheetSavings() {
+  const rows = [];
+  const seen = new Set();
+  ((setup().goalContrib) || []).forEach(c => {
+    const k = goalKey(c.ym, c.goalId);
+    seen.add(k);
+    if (S.goalPaid[k]) rows.push({ ym: c.ym, id: c.goalId, amount: goalAmtFor(goalById(c.goalId) || { id: c.goalId, monthly: c.amount }, c.ym), note: c.note });
+  });
+  Object.keys(S.goalPaid || {}).forEach(k => {
+    if (!S.goalPaid[k] || seen.has(k)) return;
+    const i = k.lastIndexOf('|'), ym = k.slice(0, i), id = k.slice(i + 1);
+    const g = goalById(id) || { id, monthly: 0, name: id };
+    rows.push({ ym, id, amount: goalAmtFor(g, ym) });
+  });
+  rows.sort((a, b) => a.ym < b.ym ? 1 : a.ym > b.ym ? -1 : 0);
+  const hist = rows.length ? `<div class="pt" style="margin-top:8px">Contributions</div>` + rows.map(r => {
+    const g = goalById(r.id);
+    return `<div class="row" style="min-height:44px;border-top:0.5px solid var(--sep)"><div><div>${esc((g && g.name) || r.id)}</div><div class="muted tiny">${esc(mLabel(r.ym))}${r.note ? ' · ' + esc(r.note) : ''}</div></div><b>${money(r.amount, 0)}</b></div>`;
+  }).join('') : '';
   openSheet(`<div class="sh-t"><b>Savings</b><button class="muted" data-act="close">Cancel</button></div>${(setup().savings || []).map(s => {
     const cov = coversOn(s.id);
     return `<label class="f">${esc(s.name)}<input class="inp" inputmode="decimal" data-sav="${s.id}" value="${savingsDisplay(s.id)}"></label>${s.note ? `<div class="muted tiny">${esc(s.note)}</div>` : ''}${cov > 0.004 ? `<div class="muted tiny">This is the balance after covering ${money(cov)} of overspend from this account. The number you save is the balance you see.</div>` : ''}`;
-  }).join('')}<button class="btn" data-act="saveSav">Save</button>`);
+  }).join('')}${hist}<button class="btn" data-act="saveSav">Save</button>`);
 }
+function goalById(id) { return (setup().goals || []).find(g => g.id === id) || null; }
 function sheetCoverOver(ym) {
   ym = ym || ui.month || curYM();
   const a = overspendAdj(ym);
@@ -1279,7 +1387,7 @@ function buildExport(ym) {
   txFor(ym).sort((a, b) => a.date < b.date ? -1 : 1).forEach(t => { const trip = t.kind === 'work' && txTripId(t) && tripById(txTripId(t)); const cat = t.kind === 'fixed' ? 'Fixed' : t.kind === 'work' ? workCatName(isWorkCat(t.cat) ? t.cat : 'other') : catName(t.cat); rows.push([t.date, t.kind === 'work' ? 'work-reimbursable' : t.kind === 'fixed' ? 'fixed-other' : 'personal', cat, t.merchant, t.amount.toFixed(2), '', 'logged' + (trip ? ' · ' + trip.name : ''), t.src + (t.card ? ' / ' + t.card : '') + (t.nextMonth ? ' · next month' : '')]); });
   F.bills.forEach(b => rows.push([ym + '-' + pad(Math.min(b.day, daysIn(ym))), b.debtId ? 'bill-loan-minimum' : 'bill', b.name, b.name, billAmt(b, ym).toFixed(2), b.amount.toFixed(2), billPaid(b, ym) ? 'paid' : 'due', b.autopay ? 'autopay' : 'auto-tick']));
   S.payments.filter(p => p.date.slice(0, 7) === ym).forEach(p => { const d = setup().debts.find(x => x.id === p.debtId) || {}; rows.push([p.date, 'debt-payment', d.name || p.debtId, (p.seg ? p.seg + ' · ' : '') + (p.note || 'payment'), p.amount.toFixed(2), (planPay(ym, p.debtId) || '').toString(), 'logged', 'manual']); });
-  const goals = setup().goals || []; goals.forEach(g => { if (S.goalPaid[ym + '|' + g.id]) rows.push([ym + '-28', 'savings', g.name, 'monthly contribution', g.monthly.toFixed(2), g.monthly.toFixed(2), 'saved', 'manual']); });
+  const goals = setup().goals || []; goals.forEach(g => { if (S.goalPaid[ym + '|' + g.id]) { const amt = goalAmtFor(g, ym); rows.push([ym + '-28', 'savings', g.name, 'monthly contribution', amt.toFixed(2), (g.monthly || 0).toFixed(2), 'saved', 'manual']); } });
   const csv = rows.map(r => r.map(csvCell).join(',')).join('\n') + '\n';
   const fd = focusDebt(), sc = scenario();
   const pays = S.payments.filter(p => p.date.slice(0, 7) === ym), loanMins = F.bills.filter(b => b.debtId && billPaid(b, ym)).reduce((a, b) => a + billAmt(b, ym), 0);
@@ -1321,7 +1429,13 @@ function buildExport(ym) {
   if (fd) { const st = debtStatus(fd); L.push('  Focus: ' + fd.name + ' ' + money(st.bal) + ' left (' + Math.round(st.pct) + '% paid) · plan this month ' + money(adjPlanPay(ym, fd.id)) + ' · payoff ' + payoffLabel(fd.id)); }
   L.push('  All debt: ' + money(totalDebt()) + ' · debt-free ' + (sc ? mLabel(sc.debtFree, true) + ' est.' + (sc.pending ? ' (plan ' + sc.key.toUpperCase() + ', pending)' : '') : '—'));
   if (goals.length) L.push('', 'SAVINGS GOALS:');
-  goals.forEach(g => L.push('  - ' + g.name + ': ' + money(goalSaved(g), 0) + ' of ' + money(g.target, 0) + (ym >= g.from && ym <= g.to ? (S.goalPaid[ym + '|' + g.id] ? ' · ' + money(g.monthly, 0) + ' saved this month ✓' : ' · ' + money(g.monthly, 0) + ' not marked this month') : '')));
+  goals.forEach(g => {
+    const inWindow = (!g.from || ym >= g.from) && (!g.to || ym <= g.to);
+    let line = '  - ' + g.name + ': ' + money(goalSaved(g), 0);
+    if (+g.target > 0) line += ' of ' + money(g.target, 0);
+    if (inWindow) line += S.goalPaid[ym + '|' + g.id] ? (' · ' + money(goalAmtFor(g, ym), 0) + ' saved this month ✓') : (' · ' + money(g.monthly || 0, 0) + ' not marked this month');
+    L.push(line);
+  });
   (setup().savings || []).forEach(s => L.push(s.name + ': ' + money(savingsDisplay(s.id), 0) + (coversOn(s.id) > 0.004 ? ' (after covering ' + money(coversOn(s.id)) + ' of overspend)' : '')));
   if (adj.over > 0.004) L.push('', 'FLAGS: personal and/or fixed spending over the overall limit by ' + money(adj.over) + (adj.personalOver > 0.004 ? ' (personal +' + money(adj.personalOver) + ')' : '') + (adj.fixedOver > 0.004 ? ' (fixed +' + money(adj.fixedOver) + ')' : ''));
   L.push('', 'Exported from the budget tracker app. Send to Carlson for a reality check.');
@@ -1426,7 +1540,18 @@ document.addEventListener('click', e => {
     case 'csv': sheetCSV(); break;
     case 'csvParse': csvPreview(); break;
     case 'csvSave': csvSave(); break;
-    case 'goal': { const k = el.dataset.ym + '|' + id; S.goalPaid[k] = !S.goalPaid[k]; save(); render(); break; }
+    case 'goal': {
+      const k = el.dataset.ym + '|' + id;
+      S.goalAmt = S.goalAmt || {};
+      if (S.goalPaid[k]) { S.goalPaid[k] = false; }
+      else {
+        S.goalPaid[k] = true;
+        const g = goalById(id) || { id, monthly: 0 };
+        const seeded = setupContrib(el.dataset.ym, id);
+        S.goalAmt[k] = r2(seeded ? seeded.amount : (g.monthly || 0));
+      }
+      save(); render(); break;
+    }
     case 'toggleBreak': S.hideBreak = !S.hideBreak; save(); render(); break;
     case 'savings': sheetSavings(); break;
     case 'debtBucket': sheetDebtBucket(el.dataset.ym || ym); break;
@@ -1445,7 +1570,7 @@ function start() {
   $('#main').classList.toggle('hidden', !ok); $('#tabs').classList.toggle('hidden', !ok);
   if (ok) { render(); checkFocusAdvance(); }
 }
-window.__budget = { get state() { return S; }, buildExport, render, migrateState, guessWorkCat, tripStats, txTripId, awaitingReimb, workMonth, overspendAdj, countYM, planDebtTotal, savingsDisplay, coverFor, coversOn, fixedSpend, debtLiquidRed };
+window.__budget = { get state() { return S; }, buildExport, render, migrateState, guessWorkCat, tripStats, txTripId, awaitingReimb, workMonth, overspendAdj, countYM, planDebtTotal, savingsDisplay, coverFor, coversOn, fixedSpend, debtLiquidRed, goalSaved, goalAmtFor };
 start();
 })();
 </script>
