@@ -652,6 +652,14 @@ function workMonth(ym) {
   const txs = txFor(ym).filter(t => t.kind === 'work');
   return { total: r2(txs.reduce((a, t) => a + t.amount, 0)), byCat: workCatTotals(txs), txs };
 }
+
+
+function staleLightDecemberPlan(st) {
+  const dec = st && st.setup && st.setup.plan && st.setup.plan.scenarios && st.setup.plan.scenarios.b && st.setup.plan.scenarios.b.schedule && st.setup.plan.scenarios.b.schedule['2026-12'];
+  if (!dec || !dec.payments) return false;
+  const segs = dec.payments.paypal_segments || {};
+  return !!(segs.fisher || segs.vail);
+}
 function migrateState(st) {
   if (!st) return st;
   st.trips = st.trips || [];
@@ -956,6 +964,7 @@ function vHome(ym) {
   }).join('');
   return hdr(mLabel(ym).split(' ')[0], 'Hi ' + esc(setup().owner || '') + ' · ' + (ym === curYM() ? now().toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) : mLabel(ym, true)), '<button class="icb" data-act="export" aria-label="Export month">⤓</button>', true) +
   `${homeTubes(ym)}
+  ${staleLightDecemberPlan(S) ? '<div class="card" data-planupd="1"><div class="pt">Updated December plan</div><div class="small">Import the new setup file from the menu (Import setup or backup). Logged spending is kept.</div></div>' : ''}
   ${overspendHomeLine(ym)}
   ${workCard(ym, 'home')}
   ${focusHtml}
@@ -1598,13 +1607,17 @@ document.addEventListener('click', e => {
   }
 });
 function start() {
-  if (S) migrateState(S);
+  if (S) {
+    const mig0 = JSON.stringify(S.migrations || {});
+    migrateState(S);
+    if (JSON.stringify(S.migrations || {}) !== mig0) save();
+  }
   const ok = !!(S && S.setup);
   $('#setup').style.display = ok ? 'none' : 'flex';
   $('#main').classList.toggle('hidden', !ok); $('#tabs').classList.toggle('hidden', !ok);
   if (ok) { render(); checkFocusAdvance(); }
 }
-window.__budget = { get state() { return S; }, buildExport, render, migrateState, guessWorkCat, tripStats, txTripId, awaitingReimb, workMonth, overspendAdj, countYM, planDebtTotal, savingsDisplay, coverFor, coversOn, fixedSpend, debtLiquidRed, goalSaved, goalAmtFor };
+window.__budget = { get state() { return S; }, buildExport, render, migrateState, staleLightDecemberPlan, guessWorkCat, tripStats, txTripId, awaitingReimb, workMonth, overspendAdj, countYM, planDebtTotal, savingsDisplay, coverFor, coversOn, fixedSpend, debtLiquidRed, goalSaved, goalAmtFor };
 start();
 })();
 </script>
