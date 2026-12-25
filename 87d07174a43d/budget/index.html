@@ -405,7 +405,7 @@ function ensureNov2026Savings(st) {
 function nearlyAmt(a, b) { return Math.abs(r2(a) - r2(b)) < 0.004; }
 // Dec 24, 2026: Larisa switched the whole tracker to the conservative 2-paycheck income basis ($3,805.73 x 2 = $7,611.46).
 // Data already on the phone keeps its logged spending; only the income basis and the payoff plan are swapped.
-const PLAN_7611 = {"chosen":"b","recommended":"b","chosenAt":"2026-10-25","note":"Plan B chosen by Larisa Oct 25, 2026 (trip savings $370/mo Nov 2026-Sep 2027). Light December approved Dec 7, 2026: PayPal $93 minimum only, $1,000 holiday/Philadelphia spending, leftover to PSECU. From January, resume normal Plan B. Amex is not a debt.","debtMoneyMonthly":3508.1,"scenarios":{"a":{"label":"No trip savings","note":"Extra $500 to emergency savings in Nov; $895 Amex fee Sep 2027","debtFree":"2029-03","interest":4796.87,"payoff":{"paypal_segments":{"std":"2026-12","fisher":"2027-01","vail":"2027-01"},"paypal":"2027-01","chase":"2026-11","capone":"2026-11","psecu":"2027-02","sofi_p":"2027-11","sofi_s":"2028-04","nelnet":"2029-03"},"schedule":{"2026-11":{"debtMoney":3008.1,"payments":{"paypal":988.7,"paypal_segments":{"std":391.11,"fisher":451.4,"vail":146.19},"chase":206.02,"capone":619.84,"psecu":53.0,"sofi_p":825.51,"sofi_s":315.02}},"2026-12":{"debtMoney":3508.1,"payments":{"paypal":2314.56,"paypal_segments":{"std":883.69,"fisher":1284.68,"vail":146.19},"psecu":53.0,"sofi_p":825.51,"sofi_s":315.02}},"2027-01":{"debtMoney":3500.37,"payments":{"paypal":654.31,"paypal_segments":{"fisher":69.53,"vail":584.78},"psecu":1275.53,"sofi_p":825.51,"sofi_s":315.02,"nelnet":430.0}},"2027-02":{"debtMoney":3500.37,"payments":{"psecu":1375.7,"sofi_p":1379.65,"sofi_s":315.02,"nelnet":430.0}},"2027-03":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-04":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-05":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-06":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-07":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-08":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-09":{"debtMoney":2605.37,"payments":{"sofi_p":1860.35,"sofi_s":315.02,"nelnet":430.0}},"2027-10":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-11":{"debtMoney":3500.37,"payments":{"sofi_p":825.51,"sofi_s":2244.86,"nelnet":430.0}},"2027-12":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-01":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-02":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-03":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-04":{"debtMoney":3500.37,"payments":{"sofi_s":936.61,"nelnet":2563.76}},"2028-05":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-06":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-07":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-08":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-09":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-10":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-11":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-12":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-01":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-02":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-03":{"debtMoney":3500.37,"payments":{"nelnet":576.3}}}},"b":{"label":"Japan/Korea trip savings $370/mo (Nov 2026–Sep 2027)","note":"Same as A plus $370/mo to the trip fund for 11 months. Light December 2026: PayPal $93 min only, $1,000 holiday spending, leftover to PSECU. From Jan, normal Plan B.","debtFree":"2029-04","interest":5433.16,"payoff":{"paypal_segments":{"std":"2027-02","fisher":"2027-02","vail":"2027-03"},"paypal":"2027-03","chase":"2026-11","capone":"2026-11","psecu":"2027-04","sofi_p":"2028-01","sofi_s":"2028-06","nelnet":"2029-04"},"schedule":{"2026-11":{"debtMoney":2638.1,"payments":{"paypal":618.7,"paypal_segments":{"std":65.0,"fisher":451.4,"vail":102.3},"chase":206.02,"capone":619.84,"psecu":53.0,"sofi_p":825.51,"sofi_s":315.02}},"2026-12":{"debtMoney":2138.1,"payments":{"paypal":93.0,"paypal_segments":{"std":93.0},"psecu":904.57,"sofi_p":825.51,"sofi_s":315.02}},"2027-01":{"debtMoney":3130.37,"payments":{"paypal":1524.85,"paypal_segments":{"std":654.02,"fisher":677.11,"vail":193.72},"psecu":35.0,"sofi_p":825.51,"sofi_s":315.02,"nelnet":430.0}},"2027-02":{"debtMoney":3130.37,"payments":{"paypal":1524.84,"paypal_segments":{"std":510.94,"fisher":677.11,"vail":336.79},"psecu":35.0,"sofi_p":825.51,"sofi_s":315.02,"nelnet":430.0}},"2027-03":{"debtMoney":3130.37,"payments":{"paypal":244.36,"paypal_segments":{"vail":244.36},"psecu":1315.48,"sofi_p":825.51,"sofi_s":315.02,"nelnet":430.0}},"2027-04":{"debtMoney":3130.37,"payments":{"psecu":432.24,"sofi_p":1953.11,"sofi_s":315.02,"nelnet":430.0}},"2027-05":{"debtMoney":3130.37,"payments":{"sofi_p":2385.35,"sofi_s":315.02,"nelnet":430.0}},"2027-06":{"debtMoney":3130.37,"payments":{"sofi_p":2385.35,"sofi_s":315.02,"nelnet":430.0}},"2027-07":{"debtMoney":3130.37,"payments":{"sofi_p":2385.35,"sofi_s":315.02,"nelnet":430.0}},"2027-08":{"debtMoney":3130.37,"payments":{"sofi_p":2385.35,"sofi_s":315.02,"nelnet":430.0}},"2027-09":{"debtMoney":2235.37,"payments":{"sofi_p":1490.35,"sofi_s":315.02,"nelnet":430.0}},"2027-10":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-11":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-12":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2028-01":{"debtMoney":3500.37,"payments":{"sofi_p":825.51,"sofi_s":2244.86,"nelnet":430.0}},"2028-02":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-03":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-04":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-05":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-06":{"debtMoney":3500.37,"payments":{"sofi_s":446.17,"nelnet":3054.2}},"2028-07":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-08":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-09":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-10":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-11":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-12":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-01":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-02":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-03":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-04":{"debtMoney":3500.37,"payments":{"nelnet":2880.6}}}}}};
+const PLAN_7611 = {"chosen":"b","recommended":"b","chosenAt":"2026-10-25","note":"Plan B chosen by Larisa Oct 25, 2026 (trip savings $370/mo Nov 2026-Sep 2027). Light December approved Dec 7, 2026: PayPal $93 minimum only, $1,000 holiday/Philadelphia spending, leftover to PSECU. From January, resume normal Plan B. Amex is not a debt.","debtMoneyMonthly":3508.1,"scenarios":{"a":{"label":"No trip savings","note":"Extra $500 to emergency savings in Nov; $895 Amex fee Sep 2027","debtFree":"2029-03","interest":4796.49,"payoff":{"paypal_segments":{"std":"2026-12","fisher":"2027-01","vail":"2027-01"},"paypal":"2027-01","chase":"2026-11","capone":"2026-11","psecu":"2027-02","sofi_p":"2027-11","sofi_s":"2028-04","nelnet":"2029-03"},"schedule":{"2026-11":{"debtMoney":3008.1,"payments":{"paypal":941.7,"paypal_segments":{"std":344.11,"fisher":451.4,"vail":146.19},"chase":206.02,"capone":619.84,"psecu":100.0,"sofi_p":825.51,"sofi_s":315.02}},"2026-12":{"debtMoney":3508.1,"payments":{"paypal":2267.56,"paypal_segments":{"std":931.85,"fisher":1189.52,"vail":146.19},"psecu":100.0,"sofi_p":825.51,"sofi_s":315.02}},"2027-01":{"debtMoney":3500.37,"payments":{"paypal":749.47,"paypal_segments":{"fisher":164.69,"vail":584.78},"psecu":1180.37,"sofi_p":825.51,"sofi_s":315.02,"nelnet":430.0}},"2027-02":{"debtMoney":3500.37,"payments":{"psecu":1375.34,"sofi_p":1380.01,"sofi_s":315.02,"nelnet":430.0}},"2027-03":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-04":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-05":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-06":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-07":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-08":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-09":{"debtMoney":2605.37,"payments":{"sofi_p":1860.35,"sofi_s":315.02,"nelnet":430.0}},"2027-10":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-11":{"debtMoney":3500.37,"payments":{"sofi_p":825.51,"sofi_s":2244.86,"nelnet":430.0}},"2027-12":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-01":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-02":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-03":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-04":{"debtMoney":3500.37,"payments":{"sofi_s":936.61,"nelnet":2563.76}},"2028-05":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-06":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-07":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-08":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-09":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-10":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-11":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-12":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-01":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-02":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-03":{"debtMoney":3500.37,"payments":{"nelnet":576.3}}}},"b":{"label":"Japan/Korea trip savings $370/mo (Nov 2026–Sep 2027)","note":"Same as A plus $370/mo to the trip fund for 11 months. Light December 2026: PayPal $93 min only, $1,000 holiday spending, leftover to PSECU. From Jan, normal Plan B.","debtFree":"2029-04","interest":5431.03,"payoff":{"paypal_segments":{"std":"2027-03","fisher":"2027-02","vail":"2027-03"},"paypal":"2027-03","chase":"2026-11","capone":"2026-11","psecu":"2027-04","sofi_p":"2028-01","sofi_s":"2028-06","nelnet":"2029-04"},"schedule":{"2026-11":{"debtMoney":2638.1,"payments":{"paypal":571.7,"paypal_segments":{"std":65.0,"fisher":451.4,"vail":55.3},"chase":206.02,"capone":619.84,"psecu":100.0,"sofi_p":825.51,"sofi_s":315.02}},"2026-12":{"debtMoney":2138.1,"payments":{"paypal":93.0,"paypal_segments":{"std":93.0},"psecu":904.57,"sofi_p":825.51,"sofi_s":315.02}},"2027-01":{"debtMoney":3130.37,"payments":{"paypal":1459.85,"paypal_segments":{"std":577.27,"fisher":677.11,"vail":205.47},"psecu":100.0,"sofi_p":825.51,"sofi_s":315.02,"nelnet":430.0}},"2027-02":{"debtMoney":3130.37,"payments":{"paypal":1459.85,"paypal_segments":{"std":577.27,"fisher":677.11,"vail":205.47},"psecu":100.0,"sofi_p":825.51,"sofi_s":315.02,"nelnet":430.0}},"2027-03":{"debtMoney":3130.37,"payments":{"paypal":423.55,"paypal_segments":{"std":12.62,"vail":410.93},"psecu":1136.28,"sofi_p":825.51,"sofi_s":315.02,"nelnet":430.0}},"2027-04":{"debtMoney":3130.37,"payments":{"psecu":430.26,"sofi_p":1955.09,"sofi_s":315.02,"nelnet":430.0}},"2027-05":{"debtMoney":3130.37,"payments":{"sofi_p":2385.35,"sofi_s":315.02,"nelnet":430.0}},"2027-06":{"debtMoney":3130.37,"payments":{"sofi_p":2385.35,"sofi_s":315.02,"nelnet":430.0}},"2027-07":{"debtMoney":3130.37,"payments":{"sofi_p":2385.35,"sofi_s":315.02,"nelnet":430.0}},"2027-08":{"debtMoney":3130.37,"payments":{"sofi_p":2385.35,"sofi_s":315.02,"nelnet":430.0}},"2027-09":{"debtMoney":2235.37,"payments":{"sofi_p":1490.35,"sofi_s":315.02,"nelnet":430.0}},"2027-10":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-11":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2027-12":{"debtMoney":3500.37,"payments":{"sofi_p":2755.35,"sofi_s":315.02,"nelnet":430.0}},"2028-01":{"debtMoney":3500.37,"payments":{"sofi_p":825.51,"sofi_s":2244.86,"nelnet":430.0}},"2028-02":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-03":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-04":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-05":{"debtMoney":3500.37,"payments":{"sofi_s":3070.37,"nelnet":430.0}},"2028-06":{"debtMoney":3500.37,"payments":{"sofi_s":446.17,"nelnet":3054.2}},"2028-07":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-08":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-09":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-10":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-11":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2028-12":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-01":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-02":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-03":{"debtMoney":3500.37,"payments":{"nelnet":3500.37}},"2029-04":{"debtMoney":3500.37,"payments":{"nelnet":2880.6}}}}}};
 function applyTwoPaycheckBasis(st) {
   if (!st || !st.setup) return st;
   st.migrations = st.migrations || {};
@@ -419,6 +419,25 @@ function applyTwoPaycheckBasis(st) {
     }
   }
   st.migrations.twoPaycheck7611 = true;
+  return st;
+}
+// Dec 25, 2026: Larisa pays PSECU $100 every month, not the $53 minimum. Raise the PSECU floor to $100 and
+// swap in the payoff plan recomputed with PSECU >= $100/mo. Logged spending and payments are untouched.
+function applyPsecu100Floor(st) {
+  if (!st || !st.setup) return st;
+  st.migrations = st.migrations || {};
+  if (st.migrations.psecu100Floor) return st;
+  const ps = (st.setup.debts || []).find(d => d.id === 'psecu');
+  if (ps && !(+ps.min >= 100 - 0.004)) {
+    ps.min = 100;
+    ps.minNote = 'Larisa pays PSECU $100 every month, not the minimum (Dec 25, 2026)';
+  }
+  if (st.setup.plan && st.setup.plan.scenarios) {
+    const np = JSON.parse(JSON.stringify(PLAN_7611));
+    if (st.setup.plan.chosen) np.chosen = st.setup.plan.chosen;
+    st.setup.plan = np;
+  }
+  st.migrations.psecu100Floor = true;
   return st;
 }
 function correctNov2026Split(st) {
@@ -454,7 +473,8 @@ function correctNov2026Split(st) {
   return st;
 }
 function fixedSpend(ym) {
-  const bills = billsFor(ym).filter(b => !b.debtId);
+  // Dec 25, 2026: Larisa asked to count the SoFi/Nelnet loan autopay minimums in Fixed (matching the Bills tab).
+  const bills = billsFor(ym);
   let limit = 0, spent = 0;
   bills.forEach(b => { limit += b.amount; spent += billAmt(b, ym); });
   const extra = personal(ym).extraFixed;
@@ -462,17 +482,36 @@ function fixedSpend(ym) {
   limit = r2(limit); spent = r2(spent);
   return { bills, limit, spent, extra: r2(extra), over: r2(Math.max(0, spent - limit)) };
 }
+// Loan autopay minimums that are fixed bills this month (SoFi personal/student, Nelnet from Jan 2027).
+// They live in the Fixed tube; the Debt tube only holds what is planned above those minimums.
+function loanBillMins(ym) {
+  const m = {};
+  billsFor(ym).forEach(b => { if (b.debtId) m[b.debtId] = r2((m[b.debtId] || 0) + Math.max(0, b.amount)); });
+  return m;
+}
+function loanMinInPlan(ym) {
+  const mins = loanBillMins(ym), pays = plannedPayments(ym);
+  let s = 0;
+  Object.keys(mins).forEach(id => { s += Math.min(Math.max(0, r2(pays[id] || 0)), mins[id]); });
+  return r2(s);
+}
+function planDebtTube(ym) { return r2(planDebtTotal(ym) - loanMinInPlan(ym)); }
 function overspendAdj(ym) {
   const P = personal(ym), F = fixedSpend(ym);
   const personalOver = r2(Math.max(0, P.spent - P.limit));
   const fixedOver = F.over;
   const over = r2(personalOver + fixedOver);
-  const planned = planDebtTotal(ym);
+  const plannedAll = planDebtTotal(ym);
+  const loanMin = loanMinInPlan(ym);
+  const planned = r2(plannedAll - loanMin);
   const pays = plannedPayments(ym);
+  const mins = loanBillMins(ym);
   const rooms = [];
   (setup().debts || []).forEach(d => {
     const p = r2(pays[d.id] || 0);
-    const prot = protectedPay(d, ym);
+    // Loan minimum counted in Fixed: only the part above that minimum sits in the Debt tube and can be cut.
+    const inFixed = r2(Math.min(Math.max(0, p), mins[d.id] || 0));
+    const prot = inFixed > 0.004 ? inFixed : protectedPay(d, ym);
     const room = r2(Math.max(0, p - prot));
     if (room > 0.004) {
       let label = d.short || d.name, segId = null;
@@ -497,7 +536,8 @@ function overspendAdj(ym) {
     const take = r2(Math.min(left, r.room));
     if (take > 0.004) { reductions.push(Object.assign({}, r, { less: take, now: r2(r.planned - take) })); left = r2(left - take); }
   });
-  return { over, personalOver, fixedOver, planned, extra, cut, nowPay: r2(planned - cut), floored: uncovered > extra + 0.004, covered, coverAccount: cov ? cov.account : '', uncovered, reductions };
+  const floor = r2(planned - extra), stillUncovered = r2(Math.max(0, uncovered - cut));
+  return { over, personalOver, fixedOver, planned, plannedAll, loanMin, extra, cut, floor, stillUncovered, nowPay: r2(planned - cut), floored: uncovered > extra + 0.004, covered, coverAccount: cov ? cov.account : '', uncovered, reductions };
 }
 function adjPlanPay(ym, id) {
   const base = planPay(ym, id);
@@ -522,12 +562,20 @@ function overspendHomeLine(ym) {
   const a = overspendAdj(ym);
   if (a.over <= 0.004) return '';
   const who = a.reductions.map(r => r.label + ' gets ' + money(r.less) + ' less').join('; ');
-  let line = 'Planned ' + money(a.planned) + ', over by ' + money(a.over) + ', now ' + money(a.nowPay);
-  const src = overspendSources(a);
-  if (src) line += ' · ' + src;
-  if (a.covered > 0.004) line += ' · Covered from ' + savShort(a.coverAccount) + ': ' + money(a.covered);
-  if (who) line += ' · ' + who;
-  if (a.floored) line += ' · floored at minimums';
+  let line;
+  if (a.floored) {
+    // Spell out the floor so the subtraction is obvious: planned - cut = minimums left, rest still uncovered.
+    line = 'Planned ' + money(a.planned) + ' · overspend ' + money(a.over) +
+      (a.covered > 0.004 ? ' · covered from ' + savShort(a.coverAccount) + ' ' + money(a.covered) : '') +
+      ' · cut ' + money(a.cut) + ' to ' + money(a.nowPay) + ' minimums · ' + money(a.stillUncovered) + ' still uncovered';
+    if (who) line += ' · ' + who;
+  } else {
+    line = 'Planned ' + money(a.planned) + ', over by ' + money(a.over) + ', now ' + money(a.nowPay);
+    const src = overspendSources(a);
+    if (src) line += ' · ' + src;
+    if (a.covered > 0.004) line += ' · Covered from ' + savShort(a.coverAccount) + ': ' + money(a.covered);
+    if (who) line += ' · ' + who;
+  }
   const cta = a.covered > 0.004 ? 'Edit or undo cover' : 'Cover overspending from savings';
   return '<button class="card" data-act="coverOver" data-ym="' + ym + '" style="text-align:left"><div class="muted small' + (a.floored ? ' coral' : '') + '">' + line + '</div><div class="small teal" style="margin-top:2px">' + cta + ' ▸</div></button>';
 }
@@ -542,7 +590,7 @@ function overspendDebtCard(ym) {
     ? '<div class="warn">Overspending is more than the extra debt payment. The payment is floored at the minimums and PayPal promo payments; those are unchanged. Next month\'s spending limits stay the same.</div>'
     : '<div class="muted small">Minimums and PayPal promo payments are unchanged. Next month\'s spending limits stay the same.</div>';
   const btn = '<button class="btn sec" data-act="coverOver" data-ym="' + ym + '">' + (a.covered > 0.004 ? 'Edit or undo savings cover' : 'Cover overspending from savings') + '</button>';
-  return '<div class="card"><div class="pt">This month\'s debt payment</div><div class="muted small">Planned ' + money(a.planned) + ', over by ' + money(a.over) + ', now ' + money(a.nowPay) + '</div><div class="row"><span class="muted">Planned</span><b>' + money(a.planned) + '</b></div><div class="row"><span class="muted">Overspent</span><b class="coral">' + money(a.over) + '</b></div>' + srcRows + coveredRow + '<div class="row"><span>Payment after overspending</span><b class="' + (a.floored ? 'coral' : 'teal') + '">' + money(a.nowPay) + '</b></div>' + who + note + btn + '</div>';
+  return '<div class="card"><div class="pt">This month\'s debt payment</div><div class="muted small">' + (a.floored ? 'Planned ' + money(a.planned) + ' · overspend ' + money(a.over) + ' · cut ' + money(a.cut) + ' to ' + money(a.nowPay) + ' minimums · ' + money(a.stillUncovered) + ' still uncovered' : 'Planned ' + money(a.planned) + ', over by ' + money(a.over) + ', now ' + money(a.nowPay)) + '</div><div class="row"><span class="muted">Planned</span><b>' + money(a.planned) + '</b></div><div class="row"><span class="muted">Overspent</span><b class="coral">' + money(a.over) + '</b></div>' + srcRows + coveredRow + '<div class="row"><span>Payment after overspending</span><b class="' + (a.floored ? 'coral' : 'teal') + '">' + money(a.nowPay) + '</b></div>' + who + note + btn + '</div>';
 }
 function fixed(ym) {
   const bs = billsFor(ym); let total = 0, paid = 0, n = 0, np = 0;
@@ -689,6 +737,7 @@ function migrateState(st) {
   ensureNov2026Savings(st);
   correctNov2026Split(st);
   applyTwoPaycheckBasis(st);
+  applyPsecu100Floor(st);
   return st;
 }
 function workCard(ym, from) {
@@ -906,7 +955,6 @@ function totalInCard(ym) {
   const row = (label, amt) => '<div class="row small"><span class="muted">' + label + '</span><b>' + amt + '</b></div>';
   const setRows = SA.items.map(it => row(esc(it.label) + ' <span class="tiny">(set aside, not in the tubes)</span>', money(it.amount))).join('');
   const balTxt = balance < -0.004 ? '<span class="coral">−' + money(-balance) + ' over</span>' : '<span class="mint">+' + money(balance) + ' left</span>';
-  const sofi = billsFor(ym).filter(b => b.debtId).reduce((s, b) => s + billAmt(b, ym), 0);
   return '<div class="card" data-totalin="1" style="gap:6px;padding:12px 16px">' +
     '<div class="row"><span class="pt" style="text-transform:uppercase;letter-spacing:.04em;font-weight:600">TOTAL IN (2 PAYCHECKS)</span><b style="font-size:22px;letter-spacing:-.3px">' + money(totalIn) + '</b></div>' +
     '<div style="display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--sep);padding-top:6px">' +
@@ -916,7 +964,7 @@ function totalInCard(ym) {
       setRows +
       '<div class="row small" style="border-top:1px solid var(--sep);padding-top:4px"><span style="font-weight:600">Balance</span><b>' + balTxt + '</b></div>' +
     '</div>' +
-    '<div class="muted tiny">Adds up to ' + money(totalIn) + ': the three tubes + set-asides + balance. Debt includes the ' + money(sofi) + ' loan minimums; Mom $200 is in Fixed.</div>' +
+    '<div class="muted tiny">Adds up to ' + money(totalIn) + ': the three tubes + set-asides + balance. Fixed includes SoFi/Nelnet loan minimums and Mom $200.</div>' +
   '</div>';
 }
 function homeTubes(ym) {
@@ -938,10 +986,20 @@ function concentrationItems() {
   return { items, total };
 }
 function monthPayRows(ym) {
-  const pays = plannedPayments(ym), rows = [];
+  const pays = plannedPayments(ym), rows = [], mins = loanBillMins(ym);
   (setup().debts || []).forEach(d => {
-    const planned = r2(pays[d.id] || 0);
+    let planned = r2(pays[d.id] || 0);
     if (planned <= 0.004) return;
+    // Loan autopay minimums are counted in the Fixed tube; show only the part above the minimum here.
+    const inFixed = r2(Math.min(planned, mins[d.id] || 0));
+    if (inFixed > 0.004) {
+      const extraPlan = r2(planned - inFixed);
+      if (extraPlan <= 0.004) return;
+      const nowFull = r2(adjPlanPay(ym, d.id)), cut = r2(Math.max(0, planned - nowFull));
+      const now = r2(Math.max(0, nowFull - inFixed));
+      rows.push({ name: (d.short || d.name) + ' · extra above minimum', planned: extraPlan, now, tag: cut > 0.004 ? 'Extra · reduced' : 'Extra', cut });
+      return;
+    }
     const segs = d.segments && (pays[d.id + '_segments'] || {});
     if (d.segments && segs) {
       d.segments.forEach(sg => {
@@ -987,6 +1045,7 @@ function sheetDebtBucket(ym) {
     (was ? '<div class="muted small">' + was + '</div>' : '<div class="muted small">Current plan · ' + mLabel(ym, true) + '</div>') +
     cutLine + '</div>' +
     (note || '') +
+    (a.loanMin > 0.004 ? '<div class="muted small" data-loanfixed="1">SoFi/Nelnet loan minimums (' + money(a.loanMin) + ') are counted in Fixed, so this bucket shows only PayPal/PSECU payments and any extra above the loan minimums.</div>' : '') +
     '<div class="pt">Where the balance sits</div>' +
     (items.length ? '<div class="conc-v">' + vbar + '<div class="legend">' + legend + '</div></div>' : '<div class="muted small">No remaining debt balances.</div>') +
     (total ? '<div class="muted tiny">Total ' + money(total) + ' · share of remaining debt. Amex is paid in full and is not debt. Autopay-in-full cards that are already paid off are left out of the bar.</div>' : '') +
