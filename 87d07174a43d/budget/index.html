@@ -850,6 +850,30 @@ function debtTube(ym) {
     '<div class="muted tiny">tap for accounts ▸</div>' +
     '</button>';
 }
+// Total In (avg): average of two paychecks. Out = fixed bills at actual amounts (incl. SoFi loan minimums billed as fixed)
+// + logged debt payments beyond any minimum already billed as a fixed bill + personal spending. Planned-but-unlogged debt is not counted.
+function totalInAvg() {
+  const inc = setup().income || {};
+  return r2(inc.twoPaycheckMonthly || ((inc.takeHomeMonthly || 0) * 12 / 13));
+}
+function monthOut(ym) {
+  const F = fixed(ym);
+  const fixedActual = r2(F.bills.reduce((a, b) => a + billAmt(b, ym), 0) + (F.extra || 0));
+  const billedMin = {};
+  F.bills.forEach(b => { if (b.debtId) billedMin[b.debtId] = r2((billedMin[b.debtId] || 0) + billAmt(b, ym)); });
+  const logged = {};
+  (S.payments || []).forEach(p => { if ((p.date || '').slice(0, 7) === ym) logged[p.debtId] = r2((logged[p.debtId] || 0) + (+p.amount || 0)); });
+  let extraDebt = 0;
+  Object.keys(logged).forEach(id => { extraDebt += Math.max(0, logged[id] - (billedMin[id] || 0)); });
+  extraDebt = r2(extraDebt);
+  const pers = personal(ym).spent;
+  return { fixed: fixedActual, extraDebt, personal: pers, out: r2(fixedActual + extraDebt + pers) };
+}
+function totalInCard(ym) {
+  const totalIn = totalInAvg(), O = monthOut(ym), out = O.out, diff = r2(totalIn - out);
+  const tail = diff < -0.004 ? `<span class="coral">−${money(-diff, 0)} over pay</span>` : `<span class="mint">+${money(diff, 0)} left</span>`;
+  return `<div class="card" data-totalin="1" style="gap:4px;padding:12px 16px"><div class="row"><span class="pt" style="text-transform:uppercase;letter-spacing:.04em;font-weight:600">TOTAL IN (AVG)</span><b style="font-size:22px;letter-spacing:-.3px">${money(totalIn, 0)}</b></div><div class="small muted">Out ${money(out, 0)} · ${tail}</div></div>`;
+}
 function homeTubes(ym) {
   const P = personal(ym), F = fixedSpend(ym);
   const n = F.bills.filter(b => b.amount > 0).length;
@@ -963,7 +987,8 @@ function vHome(ym) {
     ${inWindow ? `<button class="btn sec" style="min-height:44px;padding:11px" data-act="goal" data-id="${g.id}" data-ym="${ym}">${marked ? '✓ ' + money(thisAmt || g.monthly, 0) + ' saved for ' + mLabel(ym, true).split(' ')[0] : '+ Mark ' + money(g.monthly, 0) + ' saved this month'}</button>` : ''}</div>`;
   }).join('');
   return hdr(mLabel(ym).split(' ')[0], 'Hi ' + esc(setup().owner || '') + ' · ' + (ym === curYM() ? now().toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) : mLabel(ym, true)), '<button class="icb" data-act="export" aria-label="Export month">⤓</button>', true) +
-  `${homeTubes(ym)}
+  `${totalInCard(ym)}
+  ${homeTubes(ym)}
   ${staleLightDecemberPlan(S) ? '<div class="card" data-planupd="1"><div class="pt">Updated December plan</div><div class="small">Import the new setup file from the menu (Import setup or backup). Logged spending is kept.</div></div>' : ''}
   ${overspendHomeLine(ym)}
   ${workCard(ym, 'home')}
